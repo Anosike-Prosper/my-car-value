@@ -1,0 +1,30 @@
+import { NestInterceptor, ExecutionContext, CallHandler , Injectable} from "@nestjs/common";
+import { UsersService } from "../users.service";
+import { Observable } from "rxjs";
+
+
+@Injectable()
+export class CurrentUserInterceptor implements NestInterceptor{
+ 
+    private usersService:UsersService
+    constructor(usersService:UsersService){
+        this.usersService = usersService
+
+    }
+
+    async intercept(context: ExecutionContext, next: CallHandler<any>) {
+        const request = context.switchToHttp().getRequest()
+
+        const {userId} = request.session
+
+        if(userId){
+
+            const user= await this.usersService.findOne(userId)
+            request.CurrentUser= user
+
+        }
+
+        return next.handle()
+        
+    }
+}
